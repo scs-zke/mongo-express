@@ -1,4 +1,4 @@
-FROM node:24.24.0-alpine3.25 AS build
+FROM node:26.15.1-alpine3.25 AS build
 
 # Build argument for enabling OIDC support
 ARG ENABLE_OIDC=false
@@ -6,16 +6,17 @@ ARG ENABLE_OIDC=false
 WORKDIR /dockerbuild
 COPY . .
 
-RUN if [ "$ENABLE_OIDC" = "true" ]; then \
-        apk add --no-cache jq \
-        && jq '.dependencies["express-openid-connect"] = "^2.19.2" | del(.peerDependencies["express-openid-connect"]) | del(.peerDependenciesMeta["express-openid-connect"])' package.json > package.tmp.json \
-        && mv package.tmp.json package.json; \
+RUN npm install -g corepack \
+    && if [ "$ENABLE_OIDC" = "true" ]; then \
+       apk add --no-cache jq \
+       && jq '.dependencies["express-openid-connect"] = "^2.19.2" | del(.peerDependencies["express-openid-connect"]) | del(.peerDependenciesMeta["express-openid-connect"])' package.json > package.tmp.json \
+       && mv package.tmp.json package.json; \
     fi \
     && yarn install \
     && yarn build \
     && rm -rf /dockerbuild/lib/scripts
 
-FROM node:24.24.0-alpine3.25
+FROM node:26.15.1-alpine3.25
 
 # "localhost" doesn't mean much in a container, so we adjust our default to the common service name "mongo" instead
 # (and make sure the server listens outside the container, since "localhost" inside the container is usually difficult to access)
@@ -40,7 +41,8 @@ RUN apk -U upgrade --no-cache \
     && apk add --no-cache \
         bash \
         tini \
-    && yarn workspaces focus --production
+        && npm install -g corepack \
+        && yarn workspaces focus --production
 
 EXPOSE 8081
 
