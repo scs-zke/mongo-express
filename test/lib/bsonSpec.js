@@ -173,7 +173,11 @@ describe('BSON', function () {
     it('should convert Code to string', function () {
       const test = { code: new Code('function() { x; }') };
       const result = libBson.toString(test);
-      expect(result).to.eql('{\n    code: Code(\'function() { x; }\')\n}');
+      // Node 24+ uses double quotes
+      expect(result).to.be.oneOf([
+        '{\n    code: Code(\'function() { x; }\')\n}',
+        '{\n    code: Code("function() { x; }")\n}',
+      ]);
     });
 
     it('should convert BinData to string', function () {
