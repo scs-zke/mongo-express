@@ -16,7 +16,7 @@ jobs:
   test:
     strategy:
       matrix:
-        node: [22]
+        node: [24]
         os: [ubuntu-latest]
     name: Node v${{ matrix.node }} - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
