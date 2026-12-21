@@ -56,12 +56,17 @@ Copy config.default.js to config.js and edit the default property to fit your lo
 
 **Run the docker build using:**
 
-    yarn install --mode update-lockfile
+    # to use update the yarn.lock
+    docker run --rm -v "$PWD":/app -w /app node:26-alpine sh -c "apk add --no-cache git && npm install -g corepack && yarn install && yarn build"
     docker build .
+
+**Audit for vulnerabilities:**
+
+    docker run --rm -v "$PWD":/app -w /app node:26-alpine sh -c "npm install -g corepack && yarn npm audit --all --severity high"
 
 ## Usage (npm / yarn / pnpm / CLI)
 
-_mongo-express_ requires Node.js v22 or higher.
+_mongo-express_ requires Node.js v26 or higher.
 
 **To install:**
 

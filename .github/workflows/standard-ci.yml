@@ -16,7 +16,7 @@ jobs:
   test:
     strategy:
       matrix:
-        node: [24]
+        node: [26]
         os: [ubuntu-latest]
     name: Node v${{ matrix.node }} - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -33,6 +33,11 @@ jobs:
     - uses: actions/setup-node@v6
       with:
         node-version: ${{ matrix.node }}
+
+    - name: Enable Corepack
+      run: |
+        command -v corepack >/dev/null 2>&1 || npm install -g corepack
+        corepack enable
 
     - name: Install dependencies
       run: yarn install --immutable
